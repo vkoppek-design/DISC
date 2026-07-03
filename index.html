@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DISC · экспресс-диагностика</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1d21; --ink-soft:#585e66; --line:#e4e5e8; --line-soft:#eef0f2;
+    --paper:#f3f4f6; --card:#ffffff;
+    --d:#d64541; --d-bg:#fbeceb;
+    --i:#d99219; --i-bg:#fbf1de;
+    --s:#3f9d6f; --s-bg:#e7f4ed;
+    --c:#3a77ac; --c-bg:#e8f0f7;
+    --pick:#166a63; --pick-bg:#e2f0ee;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(20,25,35,.04),0 8px 28px -18px rgba(20,25,35,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+    padding:0 16px calc(env(safe-area-inset-bottom) + 28px);
+  }
+  .wrap{max-width:460px;margin:0 auto}
+  h1,h2,h3,.display{font-family:"Space Grotesk",sans-serif;letter-spacing:-.02em}
+  .eyebrow{font-family:"Space Grotesk";font-weight:600;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-soft)}
+  .hidden{display:none!important}
+  button{font-family:inherit;cursor:pointer}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow)}
+
+  /* ---- top bar ---- */
+  header{padding:22px 0 6px;display:flex;align-items:center;gap:10px}
+  .logo{display:flex;gap:3px}
+  .logo span{width:15px;height:15px;border-radius:4px;display:block}
+  .logo .d{background:var(--d)} .logo .i{background:var(--i)}
+  .logo .s{background:var(--s)} .logo .c{background:var(--c)}
+  .brand{font-family:"Space Grotesk";font-weight:700;font-size:15px;letter-spacing:.02em}
+
+  /* ---- intro ---- */
+  .hero{padding:14px 0 4px}
+  .hero .kicker{margin:0 0 10px}
+  .hero h1{font-weight:700;font-size:31px;line-height:1.08;margin:0 0 12px}
+  .hero p{color:var(--ink-soft);margin:0 0 18px;font-size:15px}
+  .field{margin:2px 0 14px}
+  .field label{display:block;font-weight:600;font-size:13px;margin:0 0 7px}
+  .field input{width:100%;padding:14px 15px;border:1px solid var(--line);border-radius:12px;
+    font-size:16px;background:var(--card);color:var(--ink)}
+  .field input:focus{outline:2px solid var(--pick);outline-offset:1px;border-color:transparent}
+  .btn{display:block;width:100%;border:none;border-radius:13px;padding:16px;
+    font-family:"Space Grotesk";font-weight:600;font-size:16px;background:var(--ink);color:#fff}
+  .btn:disabled{opacity:.4}
+  .btn.ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line);font-size:14px;padding:13px}
+  .note{font-size:12.5px;color:var(--ink-soft);margin:16px 0 0;padding:13px 14px;background:var(--line-soft);
+    border-radius:12px;line-height:1.45}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0 4px}
+  .legend .chip{display:flex;gap:9px;align-items:flex-start;padding:11px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+  .legend .dot{width:11px;height:11px;border-radius:3px;margin-top:4px;flex:0 0 auto}
+  .legend b{font-family:"Space Grotesk";font-size:13px}
+  .legend small{display:block;color:var(--ink-soft);font-size:11.5px;line-height:1.35}
+
+  /* ---- question ---- */
+  .qtop{padding:18px 0 12px}
+  .progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--pick);border-radius:99px;transition:width .3s}
+  .qmeta{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 2px}
+  .qmeta .n{font-family:"Space Grotesk";font-weight:600;font-size:13px;color:var(--ink-soft)}
+  .qhead{font-family:"Space Grotesk";font-weight:600;font-size:19px;margin:2px 0 4px}
+  .qhint{font-size:13px;color:var(--ink-soft);margin:0 0 16px}
+  .row{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border:1px solid var(--line);
+    border-radius:14px;background:var(--card);margin:10px 0;transition:border-color .15s,background .15s}
+  .row.most{border-color:var(--pick);background:var(--pick-bg)}
+  .row.least{opacity:.6}
+  .word{flex:1;font-size:16px;font-weight:500}
+  .pick{border:1px solid var(--line);background:var(--card);border-radius:10px;
+    padding:9px 11px;font-size:12px;font-weight:600;color:var(--ink-soft);min-width:64px;text-align:center;line-height:1.15}
+  .pick.on-most{background:var(--pick);border-color:var(--pick);color:#fff}
+  .pick.on-least{background:#3a3f47;border-color:#3a3f47;color:#fff}
+  .nav{display:flex;gap:10px;margin-top:18px}
+  .nav .btn{flex:1}
+  .nav .back{flex:0 0 auto;width:auto;padding-left:20px;padding-right:20px}
+
+  /* ---- results ---- */
+  .rhead{padding:20px 0 2px}
+  .code{font-family:"Space Grotesk";font-weight:700;font-size:52px;line-height:1;letter-spacing:.01em;display:flex;gap:4px}
+  .rtitle{font-family:"Space Grotesk";font-weight:600;font-size:20px;margin:12px 0 2px}
+  .rsub{color:var(--ink-soft);font-size:14px;margin:0 0 4px}
+  .badge{display:inline-block;font-family:"Space Grotesk";font-weight:600;font-size:11px;letter-spacing:.04em;
+    padding:5px 10px;border-radius:99px;background:var(--line-soft);color:var(--ink-soft);margin-top:10px}
+
+  .quad{margin:18px 0 4px}
+  .quad svg{width:100%;height:auto;display:block}
+
+  .bars{padding:16px 16px 6px}
+  .bar{margin:0 0 14px}
+  .bar:last-child{margin-bottom:6px}
+  .bar .top{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px}
+  .bar .lab{font-family:"Space Grotesk";font-weight:600;font-size:13px}
+  .bar .lab em{font-style:normal;color:var(--ink-soft);font-weight:500}
+  .bar .val{font-family:"Space Grotesk";font-weight:600;font-size:13px;color:var(--ink-soft)}
+  .track{position:relative;height:12px;background:var(--line-soft);border-radius:99px;overflow:hidden}
+  .track i{position:absolute;left:0;top:0;height:100%;border-radius:99px}
+  .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:#c4c8ce}
+
+  .sec{margin:14px 0;padding:18px}
+  .sec h3{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:9px}
+  .sec h3 .tag{width:10px;height:10px;border-radius:3px}
+  .sec p{margin:8px 0 0;font-size:14.5px;color:#2c3138}
+  .sec ul{margin:10px 0 0;padding:0;list-style:none}
+  .sec li{position:relative;padding:5px 0 5px 20px;font-size:14px;color:#2c3138}
+  .sec li:before{content:"";position:absolute;left:2px;top:12px;width:6px;height:6px;border-radius:2px;background:var(--pick)}
+  .subh{font-family:"Space Grotesk";font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--ink-soft);margin:16px 0 2px}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+  .split .col b{font-family:"Space Grotesk";font-size:13px}
+  .gap{padding:13px 14px;border-radius:12px;background:var(--line-soft);font-size:13.5px;margin-top:12px;line-height:1.5}
+  .adaptbars{margin-top:12px}
+  .miniset{display:flex;gap:6px;align-items:flex-end;height:52px;margin-top:6px}
+  .miniset .b{flex:1;border-radius:5px 5px 0 0;min-height:3px}
+  .mininote{display:flex;gap:6px;margin-top:5px}
+  .mininote span{flex:1;text-align:center;font-family:"Space Grotesk";font-size:11px;color:var(--ink-soft)}
+
+  /* ---- facilitator ---- */
+  .fhead{padding:20px 0 6px}
+  .fhead h1{font-size:24px;font-weight:700;margin:8px 0 4px}
+  .plist .prow{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line-soft)}
+  .plist .pitem:last-child .prow{border-bottom:none}
+  .plist .pitem.open .prow{border-bottom:1px solid var(--line)}
+  .prow{cursor:pointer;background:none;border:none;width:100%;text-align:left;font:inherit;color:inherit}
+  .prow:hover{background:var(--line-soft)}
+  .chev{flex:0 0 auto;color:var(--ink-soft);font-size:12px;transition:transform .2s}
+  .pitem.open .chev{transform:rotate(90deg)}
+  .pdetail{padding:4px 14px 16px;border-bottom:1px solid var(--line-soft);background:#fbfbfc}
+  .pitem:last-child .pdetail{border-bottom:none}
+  .pdetail .rhead{padding-top:12px}
+  .pdetail .code{font-size:40px}
+  .plist .pcode{font-family:"Space Grotesk";font-weight:700;font-size:16px;width:44px;flex:0 0 auto}
+  .plist .pname{flex:1;font-weight:500;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .plist .pmini{display:flex;gap:3px;flex:0 0 auto}
+  .plist .pmini i{width:6px;border-radius:2px;display:block;align-self:flex-end}
+  .teamgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:6px 4px 2px}
+  .teamgrid .t{text-align:center;padding:14px 6px;border-radius:13px;color:#fff}
+  .teamgrid .t .num{font-family:"Space Grotesk";font-weight:700;font-size:26px;line-height:1}
+  .teamgrid .t .lt{font-size:11px;opacity:.9;margin-top:3px}
+  .empty{text-align:center;color:var(--ink-soft);padding:40px 20px;font-size:14px}
+  .toolbar{display:flex;gap:10px;margin:14px 0}
+  .toolbar .btn{flex:1;font-size:14px;padding:13px}
+  .linklike{background:none;border:none;color:var(--pick);font-weight:600;font-size:13px;padding:6px 0;font-family:"Space Grotesk"}
+  .foot{text-align:center;color:var(--ink-soft);font-size:11.5px;margin-top:26px;line-height:1.5}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* ---- code gate ---- */
+  .gate{padding:26px 0 4px}
+  .gate h1{font-size:24px;font-weight:700;margin:8px 0 6px}
+  .gate p{color:var(--ink-soft);font-size:14px;margin:0 0 16px}
+  .gate .err{color:#b23a36;font-size:13px;font-weight:600;margin:8px 0 0;min-height:16px}
+
+  /* ---- code / import ---- */
+  .codebox{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 13px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.45;
+    color:var(--ink);background:var(--line-soft);resize:vertical;word-break:break-all}
+  .codebox:focus{outline:2px solid var(--pick);outline-offset:1px;border-color:transparent}
+  .importbox{padding:16px}
+  .importbox textarea{width:100%;min-height:74px;border:1px solid var(--line);border-radius:12px;
+    padding:12px 13px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.4;resize:vertical}
+  .importbox textarea:focus{outline:2px solid var(--pick);outline-offset:1px;border-color:transparent}
+  .importbox .imsg{font-size:13px;margin:9px 0 0;min-height:16px}
+  .importbox .imsg.ok{color:var(--s)} .importbox .imsg.bad{color:#b23a36}
+
+  /* ---- print / PDF ---- */
+  @media print{
+    @page{margin:14mm}
+    body{background:#fff;padding:0;color:#000}
+    header,#intro,#quiz,#fac,.foot,button,.linklike,.codecard,.importbox{display:none!important}
+    #result{display:block!important}
+    .wrap{max-width:none}
+    .card{box-shadow:none;border:1px solid #d0d0d0;break-inside:avoid;page-break-inside:avoid}
+    .sec,.bar,.prow,.quad,.pitem,.teamgrid .t{break-inside:avoid;page-break-inside:avoid}
+    .rhead,.fhead{padding-top:0}
+    .code{font-size:44px}
+    .quad{max-width:320px}
+    .track i,.miniset .b,.badge,.teamgrid .t,.pmini i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    /* team summary mode */
+    body.print-team #result{display:none!important}
+    body.print-team #fac{display:block!important}
+    body.print-team .pdetail,body.print-team .chev,body.print-team .fhead .eyebrow{display:none!important}
+    body.print-team .prow{cursor:default}
+  }
+  .printhead{display:none}
+  @media print{.printhead{display:block;margin:0 0 10px;padding-bottom:8px;border-bottom:1.5px solid #222}
+    .printhead b{font-family:"Space Grotesk";font-size:14px}
+    .printhead small{display:block;color:#555;font-size:11px;margin-top:2px}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="d"></span><span class="i"></span><span class="s"></span><span class="c"></span></div>
+    <div class="brand">DISC · профиль поведения</div>
+  </header>
+
+  <!-- ============ INTRO ============ -->
+  <section id="intro">
+    <div class="hero">
+      <p class="eyebrow kicker">Экспресс-диагностика · 15–20 минут</p>
+      <h1>Узнайте свой поведенческий стиль</h1>
+      <p>24 набора слов. В каждом выберите одно, которое <b>больше всего</b> похоже на вас в работе, и одно — которое <b>меньше всего</b>. Отвечайте по первому впечатлению, «правильных» ответов нет.</p>
+    </div>
+
+    <div class="legend">
+      <div class="chip"><span class="dot" style="background:var(--d)"></span><div><b>D — Доминирование</b><small>Результат, темп, контроль</small></div></div>
+      <div class="chip"><span class="dot" style="background:var(--i)"></span><div><b>I — Влияние</b><small>Люди, эмоции, вдохновение</small></div></div>
+      <div class="chip"><span class="dot" style="background:var(--s)"></span><div><b>S — Стабильность</b><small>Надёжность, гармония</small></div></div>
+      <div class="chip"><span class="dot" style="background:var(--c)"></span><div><b>C — Добросовестность</b><small>Точность, логика, качество</small></div></div>
+    </div>
+
+    <div class="field" style="margin-top:20px">
+      <label for="pname">Ваше имя (для отчёта фасилитатору)</label>
+      <input id="pname" type="text" placeholder="Например, Анна Иванова" autocomplete="name">
+    </div>
+    <button class="btn" id="startBtn" disabled>Начать тест</button>
+    <button class="linklike" id="toFac" style="display:block;margin:14px auto 0">Я фасилитатор · посмотреть результаты команды →</button>
+    <p class="note">Результаты сохраняются в этом тесте и видны фасилитатору (и всем, у кого есть ссылка на этот тест). Не вносите конфиденциальные данные. DISC — инструмент для коммуникации и развития, а не оценка «хороший/плохой».</p>
+  </section>
+
+  <!-- ============ QUESTION ============ -->
+  <section id="quiz" class="hidden">
+    <div class="qtop">
+      <div class="progress"><i id="prog"></i></div>
+      <div class="qmeta">
+        <span class="n" id="qnum">Набор 1 из 24</span>
+        <span class="n" id="qstate"></span>
+      </div>
+    </div>
+    <div class="qhead">Выберите, что подходит вам</div>
+    <p class="qhint">Отметьте одно «＋ Больше» и одно «－ Меньше».</p>
+    <div id="rows"></div>
+    <div class="nav">
+      <button class="btn ghost back" id="backBtn">Назад</button>
+      <button class="btn" id="nextBtn" disabled>Далее</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="result" class="hidden"></section>
+
+  <!-- ============ FACILITATOR ============ -->
+  <section id="fac" class="hidden"></section>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // ---------- data ----------
+  var DIMS=["d","i","s","c"];
+  var COLORS={d:"#d64541",i:"#d99219",s:"#3f9d6f",c:"#3a77ac"};
+  var NAMES={d:"Доминирование",i:"Влияние",s:"Стабильность",c:"Добросовестность"};
+
+  var GROUPS=[
+    {d:"напористый",i:"общительный",s:"терпеливый",c:"точный"},
+    {d:"решительный",i:"оптимистичный",s:"спокойный",c:"аналитичный"},
+    {d:"прямой",i:"обаятельный",s:"надёжный",c:"осторожный"},
+    {d:"целеустремлённый",i:"разговорчивый",s:"доброжелательный",c:"организованный"},
+    {d:"требовательный",i:"эмоциональный",s:"последовательный",c:"внимательный к деталям"},
+    {d:"независимый",i:"энергичный",s:"уравновешенный",c:"логичный"},
+    {d:"быстрый",i:"вдохновляющий",s:"лояльный",c:"объективный"},
+    {d:"соперничающий",i:"спонтанный",s:"чуткий",c:"сдержанный"},
+    {d:"результативный",i:"убедительный",s:"стабильный",c:"дисциплинированный"},
+    {d:"властный",i:"дружелюбный",s:"командный игрок",c:"методичный"},
+    {d:"смелый",i:"харизматичный",s:"миролюбивый",c:"педантичный"},
+    {d:"инициативный",i:"открытый",s:"отзывчивый",c:"рассудительный"},
+    {d:"волевой",i:"весёлый",s:"преданный",c:"скрупулёзный"},
+    {d:"амбициозный",i:"восторженный",s:"тактичный",c:"систематичный"},
+    {d:"настойчивый",i:"коммуникабельный",s:"покладистый",c:"принципиальный"},
+    {d:"категоричный",i:"живой",s:"заботливый",c:"наблюдательный"},
+    {d:"азартный",i:"увлекающийся",s:"устойчивый",c:"вдумчивый"},
+    {d:"бескомпромиссный",i:"популярный",s:"неторопливый",c:"аккуратный"},
+    {d:"лидирующий",i:"экспрессивный",s:"сговорчивый",c:"пунктуальный"},
+    {d:"жёсткий",i:"игривый",s:"деликатный",c:"консервативный"},
+    {d:"рискованный",i:"впечатлительный",s:"скромный",c:"взвешенный"},
+    {d:"командующий",i:"доверчивый",s:"размеренный",c:"критичный"},
+    {d:"пробивной",i:"жизнерадостный",s:"мягкий",c:"дотошный"},
+    {d:"упорный",i:"энтузиаст",s:"дружный",c:"собранный"}
+  ];
+
+  var PROFILE={
+    d:{tag:"Результат и контроль",
+      profile:"Вы ориентированы на результат и склонны брать управление на себя. Действуете быстро, прямо говорите то, что думаете, не боитесь трудных решений и вызовов. Важно влиять на ситуацию и двигаться вперёд, даже без полной определённости.",
+      str:["Быстро принимаете решения и берёте ответственность","Держите фокус на цели и результате","Не боитесь конфликтов и сложных разговоров","Инициируете изменения, двигаете дела вперёд"],
+      blind:["Можете быть резким и не замечать чувств людей","Нетерпеливы к деталям и к чужому темпу","Склонны решать за других, не выслушав","Рискуете «продавить» вместо того чтобы договориться"],
+      comms:["Говорите по сути, сразу к делу и результату","Давайте варианты и право выбора, не диктуйте","Не грузите деталями — только то, что влияет на итог","Уважайте их время, не растекайтесь"],
+      mot:"власть влиять, вызовы, свобода действий, измеримые победы, высокий темп",
+      demot:"микроменеджмент, рутина, медленные согласования, отсутствие видимого результата",
+      stress:"становится авторитарным и нетерпимым, «идёт напролом», может подавлять окружающих",
+      env:"свобода решать, амбициозные цели, отсутствие мелочного контроля, возможность влиять",
+      role:"драйвер и инициатор — запускает, добивается результата, берёт трудное на себя"},
+    i:{tag:"Люди и вдохновение",
+      profile:"Вы заряжаете людей энергией и легко выстраиваете отношения. Оптимистичны, открыты, убедительны, живёте идеями и эмоциями. Важны признание, общение и возможность вдохновлять других.",
+      str:["Легко налаживаете контакт и располагаете людей","Заряжаете команду энергией и оптимизмом","Убедительны, хорошо «продаёте» идеи","Гибко реагируете на людей и ситуации"],
+      blind:["Можете распыляться и не доводить до конца","Слабее в деталях и дисциплине","Принимаете решения на эмоциях","Избегаете конфликтов и неприятной конкретики"],
+      comms:["Дайте пространство для общения и идей","Признавайте и хвалите открыто","Будьте дружелюбны, а не сухи","Помогайте фиксировать детали и сроки"],
+      mot:"признание, внимание, живое общение, новизна, свобода самовыражения",
+      demot:"изоляция, монотонная работа без людей, жёсткий контроль, публичная критика",
+      stress:"становится хаотичным, многословным и эмоциональным, уходит от проблем в разговоры",
+      env:"команда, открытость, признание, разнообразие, минимум монотонной бумажной работы",
+      role:"вдохновитель и коммуникатор — создаёт атмосферу, продвигает идеи, объединяет людей"},
+    s:{tag:"Надёжность и гармония",
+      profile:"Вы спокойны, надёжны и внимательны к людям. Цените стабильность, командную работу и предсказуемость. Готовы поддержать, терпеливы, доводите начатое, но тяжело переживаете резкие перемены и конфликты.",
+      str:["Надёжны и последовательны, на вас можно положиться","Отличный командный игрок, поддерживаете других","Терпеливы, доводите дело до конца","Сохраняете спокойствие и сглаживаете конфликты"],
+      blind:["С трудом принимаете перемены","Избегаете конфронтации, копите недовольство","Медленно принимаете решения","Можете уступать в ущерб себе"],
+      comms:["Не торопите, дайте время привыкнуть","Заранее предупреждайте об изменениях","Будьте искренни и доброжелательны","Показывайте, что цените их вклад"],
+      mot:"стабильность, безопасность, хорошие отношения, понятные правила, благодарность",
+      demot:"резкие перемены, неопределённость, конфликты, давление и спешка",
+      stress:"замыкается, внешне соглашается но внутренне сопротивляется, тянет с решениями, копит обиды",
+      env:"предсказуемость, дружная команда, понятные ожидания, отсутствие постоянного аврала",
+      role:"опора команды — стабилизирует, поддерживает, удерживает процессы и отношения"},
+    c:{tag:"Точность и качество",
+      profile:"Вы цените точность, логику и качество. Тщательно анализируете, опираетесь на факты, стремитесь всё сделать правильно. Осторожны в решениях, критичны, держите высокие стандарты — к себе и к другим.",
+      str:["Внимательны к деталям и качеству","Мыслите системно и опираетесь на факты","Дисциплинированны и организованны","Находите риски и ошибки заранее"],
+      blind:["Можете застревать в анализе и деталях","Излишне критичны и придирчивы","Медленно решаете, требуете «идеала»","Тяжело даётся неопределённость и импровизация"],
+      comms:["Опирайтесь на факты, данные и логику","Дайте время подумать, не давите","Будьте точны и последовательны","Не воспринимайте их вопросы как недоверие"],
+      mot:"качество, экспертиза, ясные правила и стандарты, время на анализ, правота",
+      demot:"небрежность, спешка, критика их компетентности, хаос и неясные требования",
+      stress:"уходит в перфекционизм и придирки, замыкается, избегает решений, ищет опору в фактах",
+      env:"чёткие стандарты, время на анализ, порядок, минимум хаоса, признание экспертизы",
+      role:"эксперт и контролёр качества — обеспечивает точность, стандарты и продуманность решений"}
+  };
+
+  var COMBO={
+    di:{name:"Вдохновляющий лидер",text:"Сочетание напора и харизмы. Вы ведёте за собой энергией и результатом одновременно: ставите смелые цели и умеете зажечь ими людей. Быстры, убедительны, любите быть в центре и побеждать. Риск — говорить больше, чем слушать, и продавливать там, где стоило бы вовлечь."},
+    dc:{name:"Требовательный стратег",text:"Результат плюс точность. Вы мыслите системно, держите высокие стандарты и жёстко идёте к цели — к себе и к другим одинаково взыскательны. Сильны в сложных решениях, где нужны и скорость, и логика. Риск — холодность, избыточная критичность и давление на тех, кто работает медленнее."},
+    ds:{name:"Настойчивый реализатор",text:"Редкое сочетание: напор ведущей D и размеренность S тянут в разные стороны. Внешне вы спокойны, но упорно и последовательно добиваетесь своего и доводите начатое до конца. Внутреннее напряжение — между «дожать результат» и «сохранить отношения». Полезно осознавать, какой из полюсов сейчас управляет вами."},
+    id:{name:"Мотиватор-драйвер",text:"Энергия влияния плюс напор. Вы заводите людей и ведёте их к цели, любите вызовы, признание и темп. Отлично стартуете и вдохновляете команду на рывок. Риск — доминировать в общении, распыляться на новое и терять терпение к рутине и деталям."},
+    is:{name:"Душа команды",text:"Тепло и надёжность в одном. Вы легко строите отношения, поддерживаете людей и создаёте атмосферу доверия — с вами хочется работать. Терпеливы и лояльны. Риск — избегать конфликтов, соглашаться из желания сохранить мир и с трудом говорить «нет»."},
+    ic:{name:"Вдумчивый коммуникатор",text:"Сочетание контакта с людьми и внимания к качеству — эмоции ведущей I и логика C работают вместе. Вы обаятельны, но перепроверяете факты; убеждаете не только энергией, но и аргументами. Внутреннее напряжение — между спонтанностью и желанием всё сделать точно."},
+    sd:{name:"Спокойная сила",text:"Надёжность S плюс твёрдость D. Вы действуете тихо, но упорно, держите слово и добиваетесь результата без лишнего шума. На вас можно положиться в долгую. Риск — копить недовольство внутри и редко, но резко «взрываться», когда терпение заканчивается."},
+    si:{name:"Тёплый наставник",text:"Поддержка плюс общительность. Вы создаёте доверие, заботитесь о людях и мягко объединяете команду. Внимательны к настроению и потребностям окружающих. Риск — ставить чужие интересы выше собственных и тяжело переносить перемены и напряжённые разговоры."},
+    sc:{name:"Надёжный профессионал",text:"Стабильность и точность. Вы методичны, преданны делу и делаете работу качественно и до конца. На вас держатся процессы и стандарты. Риск — сопротивление переменам, медленные решения и склонность к перфекционизму, когда «достаточно хорошо» уже достаточно."},
+    cd:{name:"Взыскательный эксперт",text:"Качество плюс результат. Вы задаёте высокую планку и добиваетесь, чтобы её выдержали — опираетесь на факты и логику, но умеете дожимать. Сильны там, где цена ошибки высока. Риск — жёсткость, критичность и позиция «я знаю, как правильно»."},
+    ci:{name:"Аналитик-дипломат",text:"Точность ведущей C плюс контакт с людьми. Вы объясняете сложное доступно и убеждаете через аргументы, а не давление. Соединяете экспертизу с умением договариваться. Внутреннее напряжение — между осторожностью, стремлением всё проверить и открытостью к людям."},
+    cs:{name:"Дотошный хранитель",text:"Точность и надёжность. Вы цените порядок, качество и последовательность, доводите дела аккуратно и стабильно. Отлично удерживаете стандарты и детали в долгую. Риск — избегание риска и перемен, а также склонность застревать в мелочах и анализе."}
+  };
+
+  // ---------- state ----------
+  var answers=GROUPS.map(function(){return {most:null,least:null};});
+  var idx=0, pname="", facUnlocked=false;
+  var $=function(id){return document.getElementById(id);};
+
+  // ---------- intro ----------
+  var nameInput=$("pname"), startBtn=$("startBtn");
+  nameInput.addEventListener("input",function(){
+    pname=nameInput.value.trim();
+    startBtn.disabled=pname.length<2;
+  });
+  startBtn.addEventListener("click",function(){
+    show("quiz"); render();
+  });
+  $("toFac").addEventListener("click",openFac);
+
+  function show(id){
+    ["intro","quiz","result","fac"].forEach(function(s){$(s).classList.add("hidden");});
+    $(id).classList.remove("hidden");
+    window.scrollTo(0,0);
+  }
+
+  // ---------- quiz ----------
+  var rowsEl=$("rows"), nextBtn=$("nextBtn"), backBtn=$("backBtn");
+  function render(){
+    var g=GROUPS[idx], a=answers[idx];
+    $("prog").style.width=((idx)/GROUPS.length*100)+"%";
+    $("qnum").textContent="Набор "+(idx+1)+" из "+GROUPS.length;
+    rowsEl.innerHTML="";
+    DIMS.forEach(function(dim){
+      var row=document.createElement("div");
+      row.className="row"+(a.most===dim?" most":"")+(a.least===dim?" least":"");
+      var word=document.createElement("div"); word.className="word"; word.textContent=g[dim];
+      var most=document.createElement("button");
+      most.className="pick"+(a.most===dim?" on-most":""); most.textContent="＋ Больше";
+      most.onclick=function(){ pick(dim,"most"); };
+      var least=document.createElement("button");
+      least.className="pick"+(a.least===dim?" on-least":""); least.textContent="－ Меньше";
+      least.onclick=function(){ pick(dim,"least"); };
+      row.appendChild(word); row.appendChild(most); row.appendChild(least);
+      rowsEl.appendChild(row);
+    });
+    backBtn.style.visibility=idx===0?"hidden":"visible";
+    nextBtn.textContent=idx===GROUPS.length-1?"Показать результат":"Далее";
+    updateNext();
+  }
+  function pick(dim,kind){
+    var a=answers[idx];
+    if(a[kind]===dim){ a[kind]=null; }
+    else{
+      a[kind]=dim;
+      var other=kind==="most"?"least":"most";
+      if(a[other]===dim) a[other]=null; // can't be both
+    }
+    render();
+    if(a.most&&a.least){
+      $("qstate").textContent="Готово ✓";
+      setTimeout(function(){ if(answers[idx].most&&answers[idx].least) advance(); },420);
+    }else{ $("qstate").textContent=""; }
+  }
+  function updateNext(){
+    var a=answers[idx];
+    nextBtn.disabled=!(a.most&&a.least);
+    $("qstate").textContent=(a.most&&a.least)?"Готово ✓":"";
+  }
+  function advance(){
+    if(idx<GROUPS.length-1){ idx++; render(); }
+    else finish();
+  }
+  nextBtn.addEventListener("click",advance);
+  backBtn.addEventListener("click",function(){ if(idx>0){ idx--; render(); } });
+
+  // ---------- scoring ----------
+  function computeFromCounts(most,least){
+    var summ={}, N=GROUPS.length;
+    DIMS.forEach(function(x){ summ[x]=most[x]-least[x]; });
+    var pct={};
+    DIMS.forEach(function(x){ pct[x]=Math.round((summ[x]+N)/(2*N)*100); });
+    var adapt={}, natur={};
+    DIMS.forEach(function(x){ adapt[x]=Math.round(most[x]/N*100); natur[x]=Math.round((N-least[x])/N*100); });
+    var order=DIMS.slice().sort(function(a,b){return summ[b]-summ[a];});
+    var primary=order[0];
+    var secondary=(pct[order[1]]>50)?order[1]:null;
+    var code=(primary+(secondary||"")).toUpperCase();
+    var lead=pct[primary];
+    var intensity=lead>=72?"выраженный":(lead>=58?"умеренный":"сбалансированный");
+    var topAdapt=DIMS.slice().sort(function(a,b){return adapt[b]-adapt[a];})[0];
+    var topNatur=DIMS.slice().sort(function(a,b){return natur[b]-natur[a];})[0];
+    var gap=topAdapt!==topNatur;
+    return {most:most,least:least,summ:summ,pct:pct,adapt:adapt,natur:natur,
+      order:order,primary:primary,secondary:secondary,code:code,intensity:intensity,
+      topAdapt:topAdapt,topNatur:topNatur,gap:gap};
+  }
+  function score(){
+    var most={d:0,i:0,s:0,c:0}, least={d:0,i:0,s:0,c:0};
+    answers.forEach(function(a){ if(a.most)most[a.most]++; if(a.least)least[a.least]++; });
+    return computeFromCounts(most,least);
+  }
+
+  // ---------- shareable result code ----------
+  function b64enc(s){ return btoa(unescape(encodeURIComponent(s))); }
+  function b64dec(s){ return decodeURIComponent(escape(atob(s))); }
+  function encodeResult(r,name){
+    var payload={n:name||"",m:[r.most.d,r.most.i,r.most.s,r.most.c],l:[r.least.d,r.least.i,r.least.s,r.least.c],t:Date.now()};
+    return "DISC1-"+b64enc(JSON.stringify(payload));
+  }
+  function decodeCode(tok){
+    tok=(tok||"").trim().replace(/^DISC1-/,"");
+    if(!tok) return null;
+    try{
+      var o=JSON.parse(b64dec(tok));
+      if(!o||!o.m||!o.l||o.m.length!==4||o.l.length!==4) return null;
+      var most={d:+o.m[0],i:+o.m[1],s:+o.m[2],c:+o.m[3]};
+      var least={d:+o.l[0],i:+o.l[1],s:+o.l[2],c:+o.l[3]};
+      var r=computeFromCounts(most,least);
+      return {name:o.n||"Без имени",code:r.code,primary:r.primary,secondary:r.secondary,
+        pct:r.pct,summ:r.summ,intensity:r.intensity,adapt:r.adapt,natur:r.natur,
+        topAdapt:r.topAdapt,topNatur:r.topNatur,gap:r.gap,ts:o.t||Date.now(),_imported:true};
+    }catch(e){ return null; }
+  }
+
+  // ---------- finish + save ----------
+  function finish(){
+    $("prog").style.width="100%";
+    var r=score();
+    renderResult(r);
+    show("result");
+    saveResult(r);
+  }
+
+  function saveResult(r){
+    if(!window.storage) return;
+    var key="disc-p-"+Date.now()+"-"+Math.floor(Math.random()*9999);
+    var rec={name:pname,code:r.code,primary:r.primary,secondary:r.secondary,
+      pct:r.pct,summ:r.summ,intensity:r.intensity,adapt:r.adapt,natur:r.natur,
+      topAdapt:r.topAdapt,topNatur:r.topNatur,gap:r.gap,ts:Date.now()};
+    try{ window.storage.set(key,JSON.stringify(rec),true).catch(function(){}); }catch(e){}
+  }
+
+  // fill in derived fields for older/partial records
+  function hydrate(p){
+    if(!p||!p.pct) return p;
+    if(!p.intensity){ var l=p.pct[p.primary]||0; p.intensity=l>=72?"выраженный":(l>=58?"умеренный":"сбалансированный"); }
+    if(!p.adapt||!p.natur) p._noadapt=true;
+    return p;
+  }
+
+  // ---------- render result ----------
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+  function list(arr){return "<ul>"+arr.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>";}
+
+  function quadSVG(r){
+    // outgoing(+, up)=d+i ; reserved=s+c ;  people(+, right)=i+s ; task=d+c
+    var N=GROUPS.length;
+    var vy=(r.summ.d+r.summ.i)-(r.summ.s+r.summ.c);
+    var vx=(r.summ.i+r.summ.s)-(r.summ.d+r.summ.c);
+    var cx=150+Math.max(-1,Math.min(1,vx/N))*118;
+    var cy=150-Math.max(-1,Math.min(1,vy/N))*118;
+    function tile(x,y,fill,letter,name){
+      return '<rect x="'+x+'" y="'+y+'" width="147" height="147" rx="10" fill="'+fill+'" opacity="0.16"/>'+
+             '<text x="'+(x+16)+'" y="'+(y+34)+'" font-family="Space Grotesk" font-weight="700" font-size="24" fill="'+fill+'">'+letter+'</text>'+
+             '<text x="'+(x+16)+'" y="'+(y+50)+'" font-family="Inter" font-size="10" fill="#585e66">'+name+'</text>';
+    }
+    return '<svg viewBox="0 0 300 300" role="img" aria-label="Квадрант DISC">'
+      + tile(0,0,COLORS.d,"D","Доминирование")
+      + tile(153,0,COLORS.i,"I","Влияние")
+      + tile(0,153,COLORS.c,"C","Добросовестность")
+      + tile(153,153,COLORS.s,"S","Стабильность")
+      + '<text x="150" y="12" text-anchor="middle" font-family="Inter" font-size="8.5" fill="#8b909a">← задача · темп ↑ · люди →</text>'
+      + '<circle cx="'+cx+'" cy="'+cy+'" r="13" fill="'+COLORS[r.primary]+'"/>'
+      + '<circle cx="'+cx+'" cy="'+cy+'" r="20" fill="none" stroke="'+COLORS[r.primary]+'" stroke-width="2" opacity="0.5"/>'
+      + '</svg>';
+  }
+
+  function barBlock(r){
+    var h="";
+    DIMS.forEach(function(x){
+      var p=r.pct[x];
+      h+='<div class="bar"><div class="top">'
+        +'<span class="lab">'+x.toUpperCase()+' <em>'+NAMES[x]+'</em></span>'
+        +'<span class="val">'+p+'</span></div>'
+        +'<div class="track"><i style="width:'+p+'%;background:'+COLORS[x]+'"></i><span class="mid"></span></div></div>';
+    });
+    return '<div class="card bars">'+h+'</div>';
+  }
+
+  function adaptBlock(r){
+    function set(map,title){
+      var bars="";
+      DIMS.forEach(function(x){ bars+='<div class="b" style="height:'+Math.max(3,map[x])+'%;background:'+COLORS[x]+'"></div>'; });
+      var notes=DIMS.map(function(x){return '<span>'+x.toUpperCase()+'</span>';}).join("");
+      return '<div class="col"><b>'+title+'</b><div class="miniset">'+bars+'</div><div class="mininote">'+notes+'</div></div>';
+    }
+    var gapText=r.gap
+      ? "Ваш публичный и внутренний стиль различаются: наружу вы больше проявляете «"+NAMES[r.topAdapt]+"», а естественно вам ближе «"+NAMES[r.topNatur]+"». Обычно это значит, что вы адаптируетесь под требования роли или среды — это нормально, но при долгой нагрузке может истощать. Стоит проверить, комфортна ли текущая роль."
+      : "Ваш публичный и внутренний стиль совпадают по ведущей черте («"+NAMES[r.topAdapt]+"»). Вы ведёте себя в целом естественно и, скорее всего, находитесь «на своём месте» — меньше риска выгорания от постоянной подстройки.";
+    return '<div class="card sec"><h3><span class="tag" style="background:var(--pick)"></span>Публичный и внутренний стиль</h3>'
+      +'<p style="margin-top:6px">Слева — как вы держитесь на людях (по ответам «больше всего»), справа — что вам ближе внутри (по ответам «меньше всего»).</p>'
+      +'<div class="split adaptbars">'+set(r.adapt,"На людях")+set(r.natur,"Внутри")+'</div>'
+      +'<div class="gap">'+gapText+'</div></div>';
+  }
+
+  function buildReportHTML(r,name,eyebrowLabel){
+    var P=PROFILE[r.primary], S=r.secondary?PROFILE[r.secondary]:null;
+    var combo=r.secondary?COMBO[r.primary+r.secondary]:null;
+    var codeHTML=r.code.split("").map(function(ch){return '<span style="color:'+COLORS[ch.toLowerCase()]+'">'+ch+'</span>';}).join("");
+    var typeName=NAMES[r.primary]+(r.secondary?" + "+NAMES[r.secondary]:"");
+
+    var comms=P.comms.slice();
+    if(S){ comms=comms.slice(0,3).concat(["Учитывайте и вторую черту — "+NAMES[r.secondary]+": "+S.comms[0].toLowerCase()]); }
+
+    var html="";
+    html+='<div class="printhead"><b>DISC · профиль поведения</b><small>Отчёт участника · '+esc(name)+' · '+new Date().toLocaleDateString("ru-RU")+'</small></div>';
+    html+='<div class="rhead">'
+      +'<p class="eyebrow">'+esc(eyebrowLabel||"Ваш профиль")+' · '+esc(name)+'</p>'
+      +'<div class="code">'+codeHTML+'</div>'
+      +'<div class="rtitle">'+(combo?combo.name:typeName)+'</div>'
+      +'<p class="rsub">'+(combo?typeName:P.tag)+'</p>'
+      +'<span class="badge">'+r.intensity+' профиль</span></div>';
+
+    html+='<div class="quad">'+quadSVG(r)+'</div>';
+    html+=barBlock(r);
+
+    if(combo){
+      html+='<div class="card sec"><h3><span class="tag" style="background:linear-gradient(135deg,'+COLORS[r.primary]+','+COLORS[r.secondary]+')"></span>Ваш тип · '+esc(combo.name)+'</h3>'
+        +'<p>'+combo.text+'</p></div>';
+    }
+
+    html+='<div class="card sec"><h3><span class="tag" style="background:'+COLORS[r.primary]+'"></span>Ведущий стиль · '+r.primary.toUpperCase()+' '+NAMES[r.primary]+'</h3>'
+      +'<p>'+P.profile+'</p>'
+      +'<div class="subh">Сильные стороны</div>'+list(P.str)
+      +'<div class="subh">Зоны роста</div>'+list(P.blind)+'</div>';
+
+    if(S){
+      html+='<div class="card sec"><h3><span class="tag" style="background:'+COLORS[r.secondary]+'"></span>Поддерживающий стиль · '+r.secondary.toUpperCase()+' '+NAMES[r.secondary]+'</h3>'
+        +'<p>'+S.profile+'</p>'
+        +'<div class="subh">Что добавляет к профилю</div>'+list(S.str.slice(0,3))+'</div>';
+    }
+
+    html+='<div class="card sec"><h3><span class="tag" style="background:var(--pick)"></span>Как с вами эффективно работать</h3>'+list(comms)+'</div>';
+
+    html+='<div class="card sec"><h3><span class="tag" style="background:var(--i)"></span>Мотивация</h3>'
+      +'<p><b>Заряжает:</b> '+P.mot+'.</p>'
+      +'<p><b>Гасит:</b> '+P.demot+'.</p></div>';
+
+    html+='<div class="card sec"><h3><span class="tag" style="background:var(--d)"></span>Под давлением</h3>'
+      +'<p>В стрессе этот стиль '+P.stress+'. Полезно замечать это раньше окружающих.</p>'
+      +'<div class="subh">Комфортная среда</div><p style="margin-top:4px">'+P.env+'.</p></div>';
+
+    if(!r._noadapt) html+=adaptBlock(r);
+
+    html+='<div class="card sec"><h3><span class="tag" style="background:var(--s)"></span>Роль в команде</h3>'
+      +'<p>'+P.role.charAt(0).toUpperCase()+P.role.slice(1)+'.</p></div>';
+
+    return html;
+  }
+
+  function renderResult(r){
+    var code=encodeResult(r,pname);
+    var html=buildReportHTML(r,pname,"Ваш профиль");
+    html+='<div class="card sec codecard"><h3><span class="tag" style="background:var(--pick)"></span>Отправить результат фасилитатору</h3>'
+      +'<p style="margin-top:6px">Если ведущий попросил код — скопируйте его и отправьте (в чат, почту, мессенджер). По коду ведущий соберёт вашу сводку, даже без вашего входа в аккаунт.</p>'
+      +'<textarea id="resCode" class="codebox" readonly rows="3">'+esc(code)+'</textarea>'
+      +'<button class="btn" id="copyBtn" style="margin-top:10px">Скопировать код</button></div>';
+    html+='<button class="btn" id="pdfBtn" style="margin-top:12px">Сохранить в PDF</button>';
+    html+='<button class="btn ghost" id="againBtn" style="margin-top:10px">Пройти заново</button>';
+    html+='<button class="linklike" id="toFac2" style="display:block;margin:12px auto 0">Открыть сводку по команде →</button>';
+
+    $("result").innerHTML=html;
+    $("copyBtn").onclick=function(){ copyText(code,$("copyBtn"),"Скопировать код"); };
+    $("pdfBtn").onclick=function(){ document.body.classList.remove("print-team"); window.print(); };
+    $("againBtn").onclick=function(){ answers=GROUPS.map(function(){return{most:null,least:null};}); idx=0; nameInput.value=pname; show("quiz"); render(); };
+    $("toFac2").onclick=openFac;
+  }
+
+  function copyText(text,btn,label){
+    var done=function(){ btn.textContent="Скопировано ✓"; setTimeout(function(){ btn.textContent=label; },1800); };
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ legacyCopy(text,done); });
+    }else{ legacyCopy(text,done); }
+  }
+  function legacyCopy(text,done){
+    var ta=document.createElement("textarea"); ta.value=text;
+    ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  // ---------- facilitator ----------
+  var ADMIN_KEY="disc-admin-code";
+  function openFac(){
+    show("fac");
+    if(facUnlocked||!window.storage){ loadFac(); return; }
+    $("fac").innerHTML='<div class="gate"><p class="eyebrow">Режим фасилитатора</p><p style="margin-top:14px">Проверка…</p></div>';
+    window.storage.get(ADMIN_KEY,true).then(function(v){
+      if(v&&v.value){ gateEnter(v.value); } else { gateSetup(); }
+    }).catch(function(){ gateSetup(); });
+  }
+  function gateSetup(){
+    $("fac").innerHTML='<div class="gate"><p class="eyebrow">Режим фасилитатора</p>'
+      +'<h1>Задайте код доступа</h1>'
+      +'<p>Этот тест ещё не защищён. Придумайте код фасилитатора (от 4 символов) — участники без него не увидят результаты команды.</p>'
+      +'<div class="field"><input id="setCode" type="text" inputmode="text" placeholder="Например, komanda-2026" autocomplete="off"></div>'
+      +'<button class="btn" id="setBtn">Сохранить код и войти</button>'
+      +'<p class="err" id="gerr"></p>'
+      +backLink()+'</div>';
+    bindBack();
+    $("setBtn").onclick=function(){
+      var c=$("setCode").value.trim();
+      if(c.length<4){ $("gerr").textContent="Код должен быть не короче 4 символов."; return; }
+      window.storage.set(ADMIN_KEY,c,true).then(function(){ facUnlocked=true; loadFac(); })
+        .catch(function(){ $("gerr").textContent="Не удалось сохранить код. Попробуйте ещё раз."; });
+    };
+  }
+  function gateEnter(saved){
+    $("fac").innerHTML='<div class="gate"><p class="eyebrow">Режим фасилитатора</p>'
+      +'<h1>Код доступа</h1>'
+      +'<p>Введите код фасилитатора, чтобы открыть результаты команды.</p>'
+      +'<div class="field"><input id="inCode" type="password" placeholder="Код доступа" autocomplete="off"></div>'
+      +'<button class="btn" id="inBtn">Войти</button>'
+      +'<p class="err" id="gerr"></p>'
+      +backLink()+'</div>';
+    bindBack();
+    var go=function(){
+      if($("inCode").value.trim()===saved){ facUnlocked=true; loadFac(); }
+      else{ $("gerr").textContent="Неверный код. Попробуйте ещё раз."; }
+    };
+    $("inBtn").onclick=go;
+    $("inCode").addEventListener("keydown",function(e){ if(e.key==="Enter") go(); });
+  }
+
+  var facPeople=[], storagePeople=[], importedPeople=[], importFlash=null;
+
+  function loadFac(){
+    var el=$("fac");
+    el.innerHTML='<div class="fhead"><p class="eyebrow">Режим фасилитатора</p><h1>Результаты команды</h1><p class="rsub" id="fcount">Загрузка…</p></div><div id="fbody"></div>';
+    if(!window.storage){ storagePeople=[]; renderFac(); return; }
+    window.storage.list("disc-p-",true).then(function(res){
+      var keys=(res&&res.keys)||[];
+      if(!keys.length){ storagePeople=[]; renderFac(); return; }
+      Promise.all(keys.map(function(k){
+        return window.storage.get(k,true).then(function(v){ try{return JSON.parse(v.value);}catch(e){return null;} }).catch(function(){return null;});
+      })).then(function(list){ storagePeople=list.filter(Boolean).map(hydrate); renderFac(); });
+    }).catch(function(){ storagePeople=[]; renderFac(); });
+  }
+
+  function mergePeople(){
+    var seen={}, out=[];
+    storagePeople.concat(importedPeople).forEach(function(p){
+      if(!p||!p.pct) return;
+      var key=(p.ts||0)+"|"+(p.name||"");
+      if(seen[key]) return; seen[key]=1; out.push(p);
+    });
+    out.sort(function(a,b){return (b.ts||0)-(a.ts||0);});
+    return out;
+  }
+
+  function importBoxHTML(){
+    return '<div class="card importbox"><p class="subh" style="margin:0 0 6px">Импорт по кодам</p>'
+      +'<p style="font-size:13px;color:var(--ink-soft);margin:0 0 10px;line-height:1.45">Вставьте коды участников — по одному в строке или через пробел. Работает без входа в аккаунт. Импортированные результаты хранятся до перезагрузки страницы, поэтому сохраните PDF или CSV.</p>'
+      +'<textarea id="impArea" placeholder="DISC1-..."></textarea>'
+      +'<button class="btn" id="impBtn" style="margin-top:10px">Импортировать коды</button>'
+      +'<p class="imsg" id="imsg"></p></div>';
+  }
+  function wireImport(){
+    var btn=$("impBtn"); if(!btn) return;
+    btn.onclick=function(){
+      var tokens=($("impArea").value||"").split(/[\s,]+/).filter(Boolean);
+      var added=0, bad=0;
+      tokens.forEach(function(t){
+        var p=decodeCode(t);
+        if(!p){ bad++; return; }
+        var key=(p.ts||0)+"|"+(p.name||"");
+        var dup=importedPeople.concat(storagePeople).some(function(x){return ((x.ts||0)+"|"+(x.name||""))===key;});
+        if(!dup){ importedPeople.push(p); added++; }
+      });
+      importFlash={added:added,bad:bad,total:tokens.length};
+      renderFac();
+    };
+  }
+
+  function renderFac(){
+    var people=mergePeople();
+    facPeople=people;
+    $("fcount").textContent=people.length?(people.length+" результат(ов) собрано · нажмите на строку, чтобы раскрыть профиль"):"Пока нет результатов — участники проходят тест или вставьте их коды ниже";
+    var body=$("fbody");
+    var out=importBoxHTML();
+
+    if(people.length){
+      var count={d:0,i:0,s:0,c:0};
+      people.forEach(function(p){ if(count[p.primary]!==undefined) count[p.primary]++; });
+      var grid='<div class="teamgrid">'+DIMS.map(function(x){
+        return '<div class="t" style="background:'+COLORS[x]+'"><div class="num">'+count[x]+'</div><div class="lt">'+x.toUpperCase()+' · '+NAMES[x]+'</div></div>';
+      }).join("")+'</div>';
+      var top=DIMS.slice().sort(function(a,b){return count[b]-count[a];});
+      var miss=DIMS.filter(function(x){return count[x]===0;});
+      var note="Ведущий стиль команды — <b>"+NAMES[top[0]]+"</b>.";
+      if(miss.length) note+=" В команде не представлен стиль: "+miss.map(function(x){return NAMES[x];}).join(", ")+" — обратите внимание на возможный пробел (например, недостаток внимания к деталям при отсутствии C, или к людям при отсутствии S/I).";
+      else note+=" Все четыре стиля представлены — хорошая база для сбалансированной команды.";
+
+      var rowsHTML=people.map(function(p,i){
+        var mini=DIMS.map(function(x){var h=Math.max(3,Math.round((p.pct[x]||0)*0.34));return '<i style="height:'+h+'px;background:'+COLORS[x]+'"></i>';}).join("");
+        var codeHTML=(p.code||"?").split("").map(function(ch){return '<span style="color:'+(COLORS[ch.toLowerCase()]||"#999")+'">'+ch+'</span>';}).join("");
+        return '<div class="pitem" data-i="'+i+'">'
+          +'<button class="prow" data-i="'+i+'"><div class="pcode">'+codeHTML+'</div>'
+          +'<div class="pname">'+esc(p.name||"Без имени")+'</div>'
+          +'<div class="pmini" style="height:34px">'+mini+'</div>'
+          +'<div class="chev">▶</div></button>'
+          +'<div class="pdetail hidden"></div></div>';
+      }).join("");
+
+      out='<div class="printhead"><b>DISC · сводка по команде</b><small>'+people.length+' участник(ов) · '+new Date().toLocaleDateString("ru-RU")+'</small></div>'
+        +grid
+        +'<div class="gap" style="margin:12px 0">'+note+'</div>'
+        +'<p class="subh" style="margin-left:2px">Участники</p>'
+        +'<div class="card plist">'+rowsHTML+'</div>'
+        +'<div class="toolbar"><button class="btn ghost" id="printFacBtn">Печать сводки (PDF)</button><button class="btn ghost" id="expBtn">Скачать CSV</button></div>'
+        +'<div class="toolbar" style="margin-top:0"><button class="btn ghost" id="refBtn">Обновить из хранилища</button></div>'
+        +out
+        +'<button class="linklike" id="clrBtn" style="display:block;margin:2px auto 0;color:#b23a36">Очистить все результаты</button>'
+        +backLink();
+    } else {
+      out+='<p class="empty" style="padding:26px 20px">Здесь появятся профили участников и баланс команды.</p>'
+        +'<div class="toolbar"><button class="btn ghost" id="refBtn">Обновить из хранилища</button></div>'
+        +backLink();
+    }
+    body.innerHTML=out;
+
+    // flash message from an import
+    if(importFlash&&$("imsg")){
+      var f=importFlash, m=$("imsg");
+      m.className="imsg "+(f.added?"ok":"bad");
+      m.textContent=f.added?("Добавлено: "+f.added+(f.bad?" · не распознано: "+f.bad:""))
+        :(f.total?"Коды не распознаны — проверьте, что скопирован весь код целиком.":"Вставьте хотя бы один код.");
+      importFlash=null;
+    }
+    wireImport();
+
+    // expand/collapse profiles
+    Array.prototype.forEach.call(body.querySelectorAll(".prow"),function(btn){
+      btn.onclick=function(){
+        var item=btn.parentNode, det=item.querySelector(".pdetail");
+        if(item.classList.contains("open")){ item.classList.remove("open"); det.classList.add("hidden"); return; }
+        if(!det.getAttribute("data-built")){
+          var p=facPeople[+btn.getAttribute("data-i")];
+          det.innerHTML=buildReportHTML(p,p.name||"Без имени","Профиль участника");
+          det.setAttribute("data-built","1");
+        }
+        item.classList.add("open"); det.classList.remove("hidden");
+      };
+    });
+
+    if($("printFacBtn")) $("printFacBtn").onclick=function(){
+      document.body.classList.add("print-team");
+      var cleanup=function(){ document.body.classList.remove("print-team"); window.removeEventListener("afterprint",cleanup); };
+      window.addEventListener("afterprint",cleanup);
+      setTimeout(function(){ window.print(); },30);
+      setTimeout(cleanup,5000);
+    };
+    if($("expBtn")) $("expBtn").onclick=function(){ exportCSV(facPeople); };
+    if($("refBtn")) $("refBtn").onclick=loadFac;
+    if($("clrBtn")) $("clrBtn").onclick=function(){
+      if(!confirm("Удалить все собранные результаты (из хранилища и импортированные)? Это действие необратимо. Код доступа сохранится.")) return;
+      importedPeople=[];
+      if(!window.storage){ renderFac(); return; }
+      window.storage.list("disc-p-",true).then(function(res){
+        var keys=(res&&res.keys)||[];
+        Promise.all(keys.map(function(k){return window.storage.delete(k,true).catch(function(){});})).then(loadFac);
+      }).catch(function(){ renderFac(); });
+    };
+    bindBack();
+  }
+
+  function exportCSV(people){
+    var head=["Имя","Код","Ведущий","D","I","S","C"];
+    var rows=people.map(function(p){
+      return [p.name||"",p.code||"",NAMES[p.primary]||"",p.pct.d,p.pct.i,p.pct.s,p.pct.c]
+        .map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(",");
+    });
+    var csv="\ufeff"+head.join(",")+"\n"+rows.join("\n");
+    var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+    a.download="disc-результаты.csv"; a.click(); URL.revokeObjectURL(a.href);
+  }
+
+  function backLink(){ return '<button class="linklike" id="backHome" style="display:block;margin:18px auto 0">← На главную</button>'; }
+  function bindBack(){ var b=$("backHome"); if(b) b.onclick=function(){ show("intro"); }; }
+
+  $("foot").textContent="DISC — модель поведенческих стилей. Результат — рабочая гипотеза для коммуникации и развития, а не психодиагноз и не критерий отбора.";
+})();
+</script>
+</body>
+</html>
